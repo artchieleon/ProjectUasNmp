@@ -1,5 +1,57 @@
 <resources>
-    <string name="app_name">campushub</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="app_name">CampusHub</string>
+
+    <!-- Splash -->
+    <string name="splash_title">CampusHub</string>
+    <string name="splash_subtitle">Event &amp; UKM Kampus dalam satu aplikasi</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_event">Event</string>
+    <string name="nav_filter">Filter</string>
+    <string name="nav_bookmark">Bookmark</string>
+
+    <!-- Detail Event -->
+    <string name="btn_daftar">Daftar Event</string>
+    <string name="btn_bookmark">Simpan ke Bookmark</string>
+    <string name="btn_lokasi">Buka Lokasi Gedung</string>
+    <string name="btn_hubungi">Hubungi Panitia</string>
+
+    <!-- Daftar Event Form -->
+    <string name="hint_nama">Nama lengkap</string>
+    <string name="hint_nrp">NRP</string>
+    <string name="btn_kirim">Kirim Pendaftaran</string>
+
+    <!-- Filter -->
+    <string name="label_kategori">Kategori Event</string>
+    <string name="label_tipe">Tipe Event</string>
+    <string name="label_gratis">Gratis saja</string>
+    <string name="label_sertifikat">Ada sertifikat</string>
+    <string name="btn_terapkan">Terapkan Filter</string>
+    <string name="btn_reset">Reset Filter</string>
+    <string name="radio_semua">Semua</string>
+    <string name="radio_online">Online</string>
+    <string name="radio_offline">Offline</string>
+
+    <!-- State messages -->
+    <string name="empty_event">Belum ada event tersedia</string>
+    <string name="empty_bookmark">Belum ada bookmark tersimpan</string>
+    <string name="error_load">Gagal memuat data. Periksa koneksi.</string>
+    <string name="error_peta">Aplikasi peta tidak ditemukan</string>
+    <string name="error_telepon">Aplikasi telepon tidak ditemukan</string>
+    <string name="error_kontak">Kontak panitia belum tersedia</string>
+    <string name="label_gratis_text">Gratis</string>
+
+    <!-- ContentDescription -->
+    <string name="cd_flyer">Flyer event</string>
+    <string name="cd_foto_event">Foto event</string>
+
+    <!-- Spinner arrays -->
+    <string-array name="kategori_array">
+        <item>Semua</item>
+        <item>Akademik</item>
+        <item>Olahraga</item>
+        <item>Seni</item>
+        <item>Teknologi</item>
+        <item>Sosial</item>
+    </string-array>
 </resources>

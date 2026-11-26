@@ -1,21 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- File ini duplikat dari activity_splash.xml dan tidak digunakan. Dapat dihapus. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     android:gravity="center"
     android:orientation="vertical">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="CampusHub"
-        android:textSize="32sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Event &amp; UKM Kampus dalam satu aplikasi" />
+    <!-- UNUSED - hapus file ini -->
 </LinearLayout>

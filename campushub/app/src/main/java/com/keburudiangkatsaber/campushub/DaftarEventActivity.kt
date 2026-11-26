@@ -1,7 +1,6 @@
 package com.keburudiangkatsaber.campushub
 
 import android.os.Bundle
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.android.volley.Request
 import com.android.volley.Response
@@ -27,12 +26,16 @@ class DaftarEventActivity : AppCompatActivity() {
 
         binding.btnKirim.setOnClickListener {
             val nama = binding.etNama.text.toString().trim()
-            val nrp = binding.etNrp.text.toString().trim()
+            val nrp  = binding.etNrp.text.toString().trim()
 
-            if (nama.isEmpty() || nrp.isEmpty()) {
-                Snackbar.make(binding.root, "Nama dan NRP wajib diisi", Snackbar.LENGTH_SHORT).show()
-            } else {
-                kirimPendaftaran(nama, nrp)
+            when {
+                nama.isEmpty() ->
+                    Snackbar.make(binding.root, "Nama wajib diisi", Snackbar.LENGTH_SHORT).show()
+                nrp.isEmpty() ->
+                    Snackbar.make(binding.root, "NRP wajib diisi", Snackbar.LENGTH_SHORT).show()
+                nrp.length < 9 ->
+                    Snackbar.make(binding.root, "NRP tidak valid", Snackbar.LENGTH_SHORT).show()
+                else -> kirimPendaftaran(nama, nrp)
             }
         }
     }
@@ -44,33 +47,41 @@ class DaftarEventActivity : AppCompatActivity() {
         val request = object : StringRequest(
             Request.Method.POST, url,
             Response.Listener { response ->
-                val pesan = try {
-                    JSONObject(response).getString("pesan")
+                binding.btnKirim.isEnabled = true
+                try {
+                    val json = JSONObject(response)
+                    val sukses = json.optBoolean("sukses", false)
+                    val pesan = json.optString("pesan", if (sukses) "Pendaftaran berhasil" else "Pendaftaran gagal")
+                    Snackbar.make(binding.root, pesan, Snackbar.LENGTH_SHORT).show()
+                    if (sukses) {
+                        binding.root.postDelayed({ finish() }, 1200)
+                    }
                 } catch (e: Exception) {
-                    "Pendaftaran berhasil"
+                    Snackbar.make(binding.root, "Pendaftaran berhasil", Snackbar.LENGTH_SHORT).show()
+                    binding.root.postDelayed({ finish() }, 1200)
                 }
-                Toast.makeText(this, pesan, Toast.LENGTH_SHORT).show()
-                finish()
             },
             Response.ErrorListener {
                 binding.btnKirim.isEnabled = true
                 Snackbar.make(binding.root, "Gagal mengirim pendaftaran", Snackbar.LENGTH_SHORT).show()
             }
         ) {
-            override fun getParams(): MutableMap<String, String> {
-                return hashMapOf(
-                    "event_id" to eventId.toString(),
-                    "nama" to nama,
-                    "nrp" to nrp
-                )
-            }
+            override fun getParams(): MutableMap<String, String> = hashMapOf(
+                "event_id" to eventId.toString(),
+                "nama"     to nama,
+                "nrp"      to nrp
+            )
         }
-        request.tag = "daftar_event"
+        request.tag = TAG
         VolleySingleton.getInstance(this).requestQueue.add(request)
     }
 
     override fun onStop() {
         super.onStop()
-        VolleySingleton.getInstance(this).requestQueue.cancelAll("daftar_event")
+        VolleySingleton.getInstance(this).requestQueue.cancelAll(TAG)
+    }
+
+    companion object {
+        private const val TAG = "daftar_event"
     }
 }

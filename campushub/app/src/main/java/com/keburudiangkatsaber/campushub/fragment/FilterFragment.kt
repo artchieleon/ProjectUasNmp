@@ -1,60 +1,87 @@
 package com.keburudiangkatsaber.campushub.fragment
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import androidx.fragment.app.Fragment
+import com.keburudiangkatsaber.campushub.MainActivity
 import com.keburudiangkatsaber.campushub.R
+import com.keburudiangkatsaber.campushub.databinding.FragmentFilterBinding
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
+class FilterFragment : Fragment() {
 
-/**
- * A simple [Fragment] subclass.
- * Use the [FilterFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
-class FilterFragment : Fragment(R.layout.fragment_filter) {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
-    }
+    private var _binding: FragmentFilterBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_filter, container, false)
+    ): View {
+        _binding = FragmentFilterBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        // Siapkan Spinner kategori dari string-array di strings.xml
+        val spinnerAdapter = ArrayAdapter.createFromResource(
+            requireContext(),
+            R.array.kategori_array,
+            android.R.layout.simple_spinner_item
+        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        binding.spinnerKategori.adapter = spinnerAdapter
+
+        // Restore state dari MainActivity jika user kembali ke halaman ini
+        val activity = requireActivity() as? MainActivity
+        activity?.let {
+            val posKategori = spinnerAdapter.getPosition(it.filterKategori)
+            if (posKategori >= 0) binding.spinnerKategori.setSelection(posKategori)
+
+            when (it.filterTipe) {
+                "Online"  -> binding.radioOnline.isChecked = true
+                "Offline" -> binding.radioOffline.isChecked = true
+                else      -> binding.radioSemua.isChecked = true
+            }
+            binding.checkGratis.isChecked = it.filterGratis
+            binding.checkSertifikat.isChecked = it.filterSertifikat
+        }
+
+        binding.btnTerapkan.setOnClickListener { terapkanFilter() }
+        binding.btnReset.setOnClickListener { resetFilter() }
+    }
+
+    private fun terapkanFilter() {
+        val kategori = binding.spinnerKategori.selectedItem?.toString() ?: "Semua"
+        val tipe = when (binding.radioGroupTipe.checkedRadioButtonId) {
+            R.id.radioOnline  -> "Online"
+            R.id.radioOffline -> "Offline"
+            else              -> "Semua"
+        }
+        val gratis = binding.checkGratis.isChecked
+        val sertifikat = binding.checkSertifikat.isChecked
+
+        (requireActivity() as? MainActivity)
+            ?.terapkanFilter(kategori, tipe, gratis, sertifikat)
+    }
+
+    private fun resetFilter() {
+        binding.spinnerKategori.setSelection(0)
+        binding.radioSemua.isChecked = true
+        binding.checkGratis.isChecked = false
+        binding.checkSertifikat.isChecked = false
+        (requireActivity() as? MainActivity)
+            ?.terapkanFilter("Semua", "Semua", gratis = false, sertifikat = false)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment FilterFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            FilterFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
-                }
-            }
+        fun newInstance() = FilterFragment()
     }
 }

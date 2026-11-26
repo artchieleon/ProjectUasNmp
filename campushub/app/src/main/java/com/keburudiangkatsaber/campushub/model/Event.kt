@@ -1,4 +1,5 @@
 package com.keburudiangkatsaber.campushub.model
+
 import android.os.Parcelable
 import com.google.gson.annotations.SerializedName
 import kotlinx.parcelize.Parcelize
@@ -13,8 +14,8 @@ data class Event(
     val lokasi: String?,
     val latitude: Double?,
     val longitude: Double?,
-    val biaya: Int,
-    val sertifikat: Int,
+    val biaya: Int?,         // nullable: bisa 0 (gratis) atau null dari DB
+    val sertifikat: Int?,    // nullable: 1=ada sertifikat, 0/null=tidak
     val pembicara: String?,
     val deskripsi: String?,
     @SerializedName("kontak_panitia") val kontakPanitia: String?,
