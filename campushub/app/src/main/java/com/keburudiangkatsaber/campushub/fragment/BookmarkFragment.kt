@@ -10,10 +10,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.android.volley.Request
 import com.android.volley.toolbox.StringRequest
 import com.google.android.material.snackbar.Snackbar
-import com.google.gson.Gson
 import com.google.gson.JsonSyntaxException
-import com.google.gson.reflect.TypeToken
 import com.keburudiangkatsaber.campushub.DetailEventActivity
+import com.keburudiangkatsaber.campushub.R
 import com.keburudiangkatsaber.campushub.adapter.EventAdapter
 import com.keburudiangkatsaber.campushub.databinding.FragmentBookmarkBinding
 import com.keburudiangkatsaber.campushub.model.Event
@@ -25,7 +24,6 @@ class BookmarkFragment : Fragment() {
     private var _binding: FragmentBookmarkBinding? = null
     private val binding get() = _binding!!
     private lateinit var adapter: EventAdapter
-    private val gson = Gson()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -38,9 +36,9 @@ class BookmarkFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        adapter = EventAdapter { event ->
+        adapter = EventAdapter(IMAGE_TAG) { event ->
             val intent = Intent(requireContext(), DetailEventActivity::class.java)
-            intent.putExtra("event", event)
+            intent.putExtra(DetailEventActivity.EXTRA_EVENT, event)
             startActivity(intent)
         }
         binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -57,24 +55,31 @@ class BookmarkFragment : Fragment() {
         val request = StringRequest(
             Request.Method.GET, url,
             { response ->
-                binding.progressBar.visibility = View.GONE
+                val b = _binding ?: return@StringRequest
+                b.progressBar.visibility = View.GONE
                 try {
-                    val tipe = object : TypeToken<List<Event>>() {}.type
-                    val list: List<Event> = gson.fromJson(response, tipe)
+                    val list: List<Event> =
+                        ApiConfig.gson.fromJson(response, ApiConfig.eventListType) ?: emptyList()
                     adapter.updateData(list)
-                    binding.tvEmpty.visibility =
-                        if (list.isEmpty()) View.VISIBLE else View.GONE
+                    b.tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
                 } catch (e: JsonSyntaxException) {
-                    Snackbar.make(binding.root, "Gagal memuat bookmark", Snackbar.LENGTH_SHORT).show()
+                    tampilkanError(getString(R.string.error_parse))
                 }
             },
-            { error ->
-                binding.progressBar.visibility = View.GONE
-                Snackbar.make(binding.root, "Error: ${error.message}", Snackbar.LENGTH_SHORT).show()
+            {
+                val b = _binding ?: return@StringRequest
+                b.progressBar.visibility = View.GONE
+                tampilkanError(getString(R.string.error_load))
             }
         )
         request.tag = TAG
         VolleySingleton.getInstance(requireContext()).requestQueue.add(request)
+    }
+
+    private fun tampilkanError(pesan: String) {
+        Snackbar.make(binding.root, pesan, Snackbar.LENGTH_LONG)
+            .setAction(R.string.action_coba_lagi) { ambilBookmark() }
+            .show()
     }
 
     override fun onStop() {
@@ -84,11 +89,13 @@ class BookmarkFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        VolleySingleton.getInstance(requireContext()).requestQueue.cancelAll(IMAGE_TAG)
         _binding = null
     }
 
     companion object {
         private const val TAG = "bookmark_list"
+        private const val IMAGE_TAG = "bookmark_list_image"
 
         fun newInstance() = BookmarkFragment()
     }

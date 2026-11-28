@@ -3,11 +3,14 @@ package com.keburudiangkatsaber.campushub.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.keburudiangkatsaber.campushub.R
 import com.keburudiangkatsaber.campushub.databinding.ItemEventBinding
 import com.keburudiangkatsaber.campushub.model.Event
-import com.squareup.picasso.Picasso
+import com.keburudiangkatsaber.campushub.model.teksBiayaLengkap
+import com.keburudiangkatsaber.campushub.network.VolleySingleton
 
 class EventAdapter(
+    private val imageTag: String,
     private val list: MutableList<Event> = mutableListOf(),
     private val onClick: (Event) -> Unit
 ) : RecyclerView.Adapter<EventAdapter.ViewHolder>() {
@@ -16,22 +19,17 @@ class EventAdapter(
         : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(event: Event) {
+            val context = binding.root.context
+
             binding.tvJudul.text = event.judul ?: "-"
-            binding.tvKategoriTipe.text = "${event.kategori ?: "-"} • ${event.tipe ?: "-"}"
-            binding.tvTanggal.text = "📅 ${event.tanggal ?: "-"}"
+            binding.tvKategoriTipe.text =
+                context.getString(R.string.fmt_kategori_tipe, event.kategori ?: "-", event.tipe ?: "-")
+            binding.tvTanggal.text =
+                context.getString(R.string.fmt_tanggal, event.tanggal ?: "-")
+            binding.tvBiaya.text =
+                context.getString(R.string.fmt_biaya, event.teksBiayaLengkap(context))
 
-            val biayaText = when {
-                (event.biaya ?: 0) == 0 -> "🎟 Gratis"
-                else -> "🎟 Rp ${event.biaya}"
-            }
-            val sertifikatText = if ((event.sertifikat ?: 0) == 1) " • 📜 Sertifikat" else ""
-            binding.tvBiaya.text = "$biayaText$sertifikatText"
-
-            if (!event.flyerUrl.isNullOrEmpty()) {
-                Picasso.get()
-                    .load(event.flyerUrl)
-                    .into(binding.imgFlyer)
-            }
+            VolleySingleton.getInstance(context).loadImage(binding.imgFlyer, event.flyerUrl, imageTag)
 
             binding.root.setOnClickListener { onClick(event) }
         }

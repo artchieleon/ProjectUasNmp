@@ -9,11 +9,19 @@ import androidx.fragment.app.Fragment
 import com.keburudiangkatsaber.campushub.MainActivity
 import com.keburudiangkatsaber.campushub.R
 import com.keburudiangkatsaber.campushub.databinding.FragmentFilterBinding
+import com.keburudiangkatsaber.campushub.model.EventFilter
+import com.keburudiangkatsaber.campushub.util.parcelableCompat
 
 class FilterFragment : Fragment() {
 
     private var _binding: FragmentFilterBinding? = null
     private val binding get() = _binding!!
+    private var filter = EventFilter()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        filter = arguments?.parcelableCompat<EventFilter>(ARG_FILTER) ?: EventFilter()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -26,7 +34,6 @@ class FilterFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Siapkan Spinner kategori dari string-array di strings.xml
         val spinnerAdapter = ArrayAdapter.createFromResource(
             requireContext(),
             R.array.kategori_array,
@@ -34,46 +41,44 @@ class FilterFragment : Fragment() {
         ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
         binding.spinnerKategori.adapter = spinnerAdapter
 
-        // Restore state dari MainActivity jika user kembali ke halaman ini
-        val activity = requireActivity() as? MainActivity
-        activity?.let {
-            val posKategori = spinnerAdapter.getPosition(it.filterKategori)
-            if (posKategori >= 0) binding.spinnerKategori.setSelection(posKategori)
-
-            when (it.filterTipe) {
-                "Online"  -> binding.radioOnline.isChecked = true
-                "Offline" -> binding.radioOffline.isChecked = true
-                else      -> binding.radioSemua.isChecked = true
-            }
-            binding.checkGratis.isChecked = it.filterGratis
-            binding.checkSertifikat.isChecked = it.filterSertifikat
+        binding.etKataKunci.setText(filter.kataKunci)
+        val posKategori = spinnerAdapter.getPosition(filter.kategori)
+        if (posKategori >= 0) binding.spinnerKategori.setSelection(posKategori)
+        when (filter.tipe) {
+            "Online"  -> binding.radioOnline.isChecked = true
+            "Offline" -> binding.radioOffline.isChecked = true
+            else      -> binding.radioSemua.isChecked = true
         }
+        binding.checkGratis.isChecked = filter.gratis
+        binding.checkSertifikat.isChecked = filter.sertifikat
 
         binding.btnTerapkan.setOnClickListener { terapkanFilter() }
         binding.btnReset.setOnClickListener { resetFilter() }
     }
 
     private fun terapkanFilter() {
-        val kategori = binding.spinnerKategori.selectedItem?.toString() ?: "Semua"
         val tipe = when (binding.radioGroupTipe.checkedRadioButtonId) {
             R.id.radioOnline  -> "Online"
             R.id.radioOffline -> "Offline"
             else              -> "Semua"
         }
-        val gratis = binding.checkGratis.isChecked
-        val sertifikat = binding.checkSertifikat.isChecked
-
-        (requireActivity() as? MainActivity)
-            ?.terapkanFilter(kategori, tipe, gratis, sertifikat)
+        val kriteria = EventFilter(
+            kataKunci = binding.etKataKunci.text.toString().trim(),
+            kategori = binding.spinnerKategori.selectedItem?.toString() ?: "Semua",
+            tipe = tipe,
+            gratis = binding.checkGratis.isChecked,
+            sertifikat = binding.checkSertifikat.isChecked
+        )
+        (requireActivity() as? MainActivity)?.terapkanFilter(kriteria)
     }
 
     private fun resetFilter() {
+        binding.etKataKunci.text?.clear()
         binding.spinnerKategori.setSelection(0)
         binding.radioSemua.isChecked = true
         binding.checkGratis.isChecked = false
         binding.checkSertifikat.isChecked = false
-        (requireActivity() as? MainActivity)
-            ?.terapkanFilter("Semua", "Semua", gratis = false, sertifikat = false)
+        (requireActivity() as? MainActivity)?.terapkanFilter(EventFilter())
     }
 
     override fun onDestroyView() {
@@ -82,6 +87,12 @@ class FilterFragment : Fragment() {
     }
 
     companion object {
-        fun newInstance() = FilterFragment()
+        private const val ARG_FILTER = "arg_filter"
+
+        fun newInstance(filter: EventFilter): FilterFragment {
+            val fragment = FilterFragment()
+            fragment.arguments = Bundle().apply { putParcelable(ARG_FILTER, filter) }
+            return fragment
+        }
     }
 }

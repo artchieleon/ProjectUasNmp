@@ -10,23 +10,28 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.android.volley.Request
 import com.android.volley.toolbox.StringRequest
 import com.google.android.material.snackbar.Snackbar
-import com.google.gson.Gson
 import com.google.gson.JsonSyntaxException
-import com.google.gson.reflect.TypeToken
 import com.keburudiangkatsaber.campushub.DetailEventActivity
-import com.keburudiangkatsaber.campushub.MainActivity
+import com.keburudiangkatsaber.campushub.R
 import com.keburudiangkatsaber.campushub.adapter.EventAdapter
 import com.keburudiangkatsaber.campushub.databinding.FragmentEventBinding
 import com.keburudiangkatsaber.campushub.model.Event
+import com.keburudiangkatsaber.campushub.model.EventFilter
 import com.keburudiangkatsaber.campushub.network.ApiConfig
 import com.keburudiangkatsaber.campushub.network.VolleySingleton
+import com.keburudiangkatsaber.campushub.util.parcelableCompat
 
 class EventFragment : Fragment() {
 
     private var _binding: FragmentEventBinding? = null
     private val binding get() = _binding!!
     private lateinit var adapter: EventAdapter
-    private val gson = Gson()
+    private var filter = EventFilter()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        filter = arguments?.parcelableCompat<EventFilter>(ARG_FILTER) ?: EventFilter()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -39,9 +44,9 @@ class EventFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        adapter = EventAdapter { event ->
+        adapter = EventAdapter(IMAGE_TAG) { event ->
             val intent = Intent(requireContext(), DetailEventActivity::class.java)
-            intent.putExtra("event", event)
+            intent.putExtra(DetailEventActivity.EXTRA_EVENT, event)
             startActivity(intent)
         }
         binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -58,38 +63,45 @@ class EventFragment : Fragment() {
         val request = StringRequest(
             Request.Method.GET, url,
             { response ->
-                binding.progressBar.visibility = View.GONE
+                val b = _binding ?: return@StringRequest
+                b.progressBar.visibility = View.GONE
                 try {
-                    val tipe = object : TypeToken<List<Event>>() {}.type
-                    val semuaEvent: List<Event> = gson.fromJson(response, tipe)
-                    val filtered = applyFilter(semuaEvent)
-                    adapter.updateData(filtered)
-                    binding.tvEmpty.visibility =
-                        if (filtered.isEmpty()) View.VISIBLE else View.GONE
+                    val semuaEvent: List<Event> =
+                        ApiConfig.gson.fromJson(response, ApiConfig.eventListType) ?: emptyList()
+                    val hasil = applyFilter(semuaEvent)
+                    adapter.updateData(hasil)
+                    b.tvEmpty.visibility = if (hasil.isEmpty()) View.VISIBLE else View.GONE
                 } catch (e: JsonSyntaxException) {
-                    Snackbar.make(binding.root, "Gagal memuat data", Snackbar.LENGTH_SHORT).show()
+                    tampilkanError(getString(R.string.error_parse))
                 }
             },
-            { error ->
-                binding.progressBar.visibility = View.GONE
-                Snackbar.make(binding.root, "Error: ${error.message}", Snackbar.LENGTH_SHORT).show()
+            {
+                val b = _binding ?: return@StringRequest
+                b.progressBar.visibility = View.GONE
+                tampilkanError(getString(R.string.error_load))
             }
         )
         request.tag = TAG
         VolleySingleton.getInstance(requireContext()).requestQueue.add(request)
     }
 
-    /** Filter sisi klien berdasarkan kriteria dari MainActivity */
+    private fun tampilkanError(pesan: String) {
+        Snackbar.make(binding.root, pesan, Snackbar.LENGTH_LONG)
+            .setAction(R.string.action_coba_lagi) { ambilDataEvent() }
+            .show()
+    }
+
     private fun applyFilter(allEvents: List<Event>): List<Event> {
-        val activity = requireActivity() as? MainActivity ?: return allEvents
+        val kata = filter.kataKunci.trim()
         return allEvents.filter { event ->
-            val kategoriOk = activity.filterKategori == "Semua" ||
-                    event.kategori == activity.filterKategori
-            val tipeOk = activity.filterTipe == "Semua" ||
-                    event.tipe == activity.filterTipe
-            val gratisOk = !activity.filterGratis || (event.biaya ?: 0) == 0
-            val sertifikatOk = !activity.filterSertifikat || (event.sertifikat ?: 0) == 1
-            kategoriOk && tipeOk && gratisOk && sertifikatOk
+            val kataOk = kata.isEmpty() ||
+                    listOf(event.judul, event.pembicara, event.lokasi, event.deskripsi)
+                        .any { it?.contains(kata, ignoreCase = true) == true }
+            val kategoriOk = filter.kategori == "Semua" || event.kategori == filter.kategori
+            val tipeOk = filter.tipe == "Semua" || event.tipe == filter.tipe
+            val gratisOk = !filter.gratis || (event.biaya ?: 0) == 0
+            val sertifikatOk = !filter.sertifikat || (event.sertifikat ?: 0) == 1
+            kataOk && kategoriOk && tipeOk && gratisOk && sertifikatOk
         }
     }
 
@@ -100,12 +112,19 @@ class EventFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        VolleySingleton.getInstance(requireContext()).requestQueue.cancelAll(IMAGE_TAG)
         _binding = null
     }
 
     companion object {
         private const val TAG = "event_list"
+        private const val IMAGE_TAG = "event_list_image"
+        private const val ARG_FILTER = "arg_filter"
 
-        fun newInstance() = EventFragment()
+        fun newInstance(filter: EventFilter): EventFragment {
+            val fragment = EventFragment()
+            fragment.arguments = Bundle().apply { putParcelable(ARG_FILTER, filter) }
+            return fragment
+        }
     }
 }

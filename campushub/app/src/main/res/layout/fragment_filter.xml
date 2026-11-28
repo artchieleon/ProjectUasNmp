@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -11,39 +11,58 @@
         android:padding="16dp">
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Filter Event"
             style="@style/TextAppearance.Material3.HeadlineSmall"
-            android:layout_marginBottom="16dp" />
-
-        <!-- Spinner Kategori -->
-        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/label_kategori"
+            android:layout_marginBottom="16dp"
+            android:text="@string/label_filter_title" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="?attr/textInputOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hint_kata_kunci">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etKataKunci"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionDone"
+                android:inputType="text"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="16dp"
+            android:background="?attr/colorOutlineVariant" />
+
+        <TextView
             style="@style/TextAppearance.Material3.LabelLarge"
-            android:layout_marginBottom="8dp" />
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="@string/label_kategori" />
 
         <Spinner
             android:id="@+id/spinnerKategori"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="8dp" />
+            android:minHeight="48dp" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="?attr/colorOutlineVariant"
-            android:layout_marginVertical="16dp" />
+            android:layout_marginVertical="16dp"
+            android:background="?attr/colorOutlineVariant" />
 
-        <!-- RadioGroup Tipe Event -->
         <TextView
+            style="@style/TextAppearance.Material3.LabelLarge"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/label_tipe"
-            style="@style/TextAppearance.Material3.LabelLarge"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp"
+            android:text="@string/label_tipe" />
 
         <RadioGroup
             android:id="@+id/radioGroupTipe"
@@ -55,8 +74,8 @@
                 android:id="@+id/radioSemua"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/radio_semua"
-                android:checked="true" />
+                android:checked="true"
+                android:text="@string/radio_semua" />
 
             <com.google.android.material.radiobutton.MaterialRadioButton
                 android:id="@+id/radioOnline"
@@ -76,16 +95,15 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="?attr/colorOutlineVariant"
-            android:layout_marginVertical="16dp" />
+            android:layout_marginVertical="16dp"
+            android:background="?attr/colorOutlineVariant" />
 
-        <!-- CheckBox tambahan -->
         <TextView
+            style="@style/TextAppearance.Material3.LabelLarge"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Preferensi Tambahan"
-            style="@style/TextAppearance.Material3.LabelLarge"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp"
+            android:text="@string/label_preferensi" />
 
         <com.google.android.material.checkbox.MaterialCheckBox
             android:id="@+id/checkGratis"
@@ -101,6 +119,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTerapkan"
+            style="@style/Widget.Campushub.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
@@ -108,10 +127,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnReset"
-            style="?attr/materialButtonOutlinedStyle"
+            style="@style/Widget.Campushub.Button.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/btn_reset" />
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>
