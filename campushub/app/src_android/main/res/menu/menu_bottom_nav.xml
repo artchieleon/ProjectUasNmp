@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/menu_event"
+        android:icon="@drawable/ic_nav_event"
+        android:title="@string/nav_event" />
+    <item
+        android:id="@+id/menu_filter"
+        android:icon="@drawable/ic_nav_filter"
+        android:title="@string/nav_filter" />
+    <item
+        android:id="@+id/menu_bookmark"
+        android:icon="@drawable/ic_nav_bookmark"
+        android:title="@string/nav_bookmark" />
+</menu>
