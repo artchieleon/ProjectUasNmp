@@ -36,7 +36,7 @@ class BookmarkFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        adapter = EventAdapter(IMAGE_TAG) { event ->
+        adapter = EventAdapter { event ->
             val intent = Intent(requireContext(), DetailEventActivity::class.java)
             intent.putExtra(DetailEventActivity.EXTRA_EVENT, event)
             startActivity(intent)
@@ -48,7 +48,7 @@ class BookmarkFragment : Fragment() {
     }
 
     private fun ambilBookmark() {
-        binding.progressBar.visibility = View.VISIBLE
+        binding.tvLoading.visibility = View.VISIBLE
         binding.tvEmpty.visibility = View.GONE
 
         val url = ApiConfig.BASE_URL + "bookmark.php"
@@ -56,7 +56,7 @@ class BookmarkFragment : Fragment() {
             Request.Method.GET, url,
             { response ->
                 val b = _binding ?: return@StringRequest
-                b.progressBar.visibility = View.GONE
+                b.tvLoading.visibility = View.GONE
                 try {
                     val list: List<Event> =
                         ApiConfig.gson.fromJson(response, ApiConfig.eventListType) ?: emptyList()
@@ -68,7 +68,7 @@ class BookmarkFragment : Fragment() {
             },
             {
                 val b = _binding ?: return@StringRequest
-                b.progressBar.visibility = View.GONE
+                b.tvLoading.visibility = View.GONE
                 tampilkanError(getString(R.string.error_load))
             }
         )
@@ -89,13 +89,11 @@ class BookmarkFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        VolleySingleton.getInstance(requireContext()).requestQueue.cancelAll(IMAGE_TAG)
         _binding = null
     }
 
     companion object {
         private const val TAG = "bookmark_list"
-        private const val IMAGE_TAG = "bookmark_list_image"
 
         fun newInstance() = BookmarkFragment()
     }

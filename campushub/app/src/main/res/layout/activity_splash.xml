@@ -22,4 +22,12 @@
         style="@style/TextAppearance.Material3.BodyLarge"
         android:textColor="?attr/colorOnPrimaryContainer" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnMulai"
+        style="@style/Widget.Campushub.Button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:text="@string/btn_mulai" />
+
 </LinearLayout>

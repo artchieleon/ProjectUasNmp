@@ -27,7 +27,6 @@
     <string name="msg_daftar_sukses">Pendaftaran berhasil</string>
     <string name="msg_daftar_gagal">Gagal mengirim pendaftaran</string>
 
-    <string name="msg_bookmark_sukses">Berhasil disimpan ke bookmark</string>
     <string name="msg_bookmark_gagal">Gagal menyimpan bookmark</string>
 
     <string name="label_filter_title">Filter Event</string>
@@ -77,4 +76,7 @@
         <item>Teknologi</item>
         <item>Sosial</item>
     </string-array>
+    <string name="btn_mulai">Mulai</string>
+    <string name="loading">Memuat data…</string>
+    <string name="loading_kirim">Mengirim pendaftaran…</string>
 </resources>

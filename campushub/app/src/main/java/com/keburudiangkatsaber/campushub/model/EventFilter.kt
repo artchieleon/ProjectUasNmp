@@ -4,9 +4,7 @@ import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
-data class
-
-EventFilter(
+data class EventFilter(
     val kataKunci: String = "",
     val kategori: String = "Semua",
     val tipe: String = "Semua",

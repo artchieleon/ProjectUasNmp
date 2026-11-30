@@ -60,21 +60,18 @@ class DaftarEventActivity : AppCompatActivity() {
 
     private fun kirimPendaftaran(nama: String, nrp: String) {
         binding.btnKirim.isEnabled = false
-        binding.progressBar.visibility = View.VISIBLE
+        binding.tvLoading.visibility = View.VISIBLE
 
         val url = ApiConfig.BASE_URL + "daftar_event.php"
         val request = object : StringRequest(
             Request.Method.POST, url,
             Response.Listener { response ->
                 binding.btnKirim.isEnabled = true
-                binding.progressBar.visibility = View.GONE
+                binding.tvLoading.visibility = View.GONE
                 try {
                     val json = JSONObject(response)
-                    val sukses = json.optBoolean("sukses", false)
-                    val pesan = json.optString(
-                        "pesan",
-                        getString(if (sukses) R.string.msg_daftar_sukses else R.string.msg_daftar_gagal)
-                    )
+                    val sukses = json.getBoolean("sukses")
+                    val pesan = json.getString("pesan")
                     if (sukses) {
                         val hasil = Intent().apply { putExtra(EXTRA_PESAN, pesan) }
                         setResult(RESULT_OK, hasil)
@@ -88,7 +85,7 @@ class DaftarEventActivity : AppCompatActivity() {
             },
             Response.ErrorListener {
                 binding.btnKirim.isEnabled = true
-                binding.progressBar.visibility = View.GONE
+                binding.tvLoading.visibility = View.GONE
                 tampilkanPesan(getString(R.string.msg_daftar_gagal))
             }
         ) {
@@ -106,7 +103,7 @@ class DaftarEventActivity : AppCompatActivity() {
         super.onStop()
         VolleySingleton.getInstance(this).requestQueue.cancelAll(TAG)
         binding.btnKirim.isEnabled = true
-        binding.progressBar.visibility = View.GONE
+        binding.tvLoading.visibility = View.GONE
     }
 
     companion object {

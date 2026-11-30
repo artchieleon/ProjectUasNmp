@@ -2,27 +2,21 @@ package com.keburudiangkatsaber.campushub
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import androidx.appcompat.app.AppCompatActivity
+import com.keburudiangkatsaber.campushub.databinding.ActivitySplashBinding
 
 class SplashActivity : AppCompatActivity() {
 
-    private val handler = Handler(Looper.getMainLooper())
-
-    private val keMain = Runnable {
-        startActivity(Intent(this, MainActivity::class.java))
-        finish()
-    }
+    private lateinit var binding: ActivitySplashBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_splash)
-        handler.postDelayed(keMain, 2000)
-    }
+        binding = ActivitySplashBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-    override fun onDestroy() {
-        handler.removeCallbacks(keMain)
-        super.onDestroy()
+        binding.btnMulai.setOnClickListener {
+            startActivity(Intent(this, MainActivity::class.java))
+            finish()
+        }
     }
 }

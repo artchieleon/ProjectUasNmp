@@ -8,22 +8,20 @@ import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.BundleCompat
 import com.android.volley.Request
 import com.android.volley.Response
 import com.android.volley.toolbox.StringRequest
 import com.google.android.material.snackbar.Snackbar
 import com.keburudiangkatsaber.campushub.databinding.ActivityDetailEventBinding
 import com.keburudiangkatsaber.campushub.model.Event
-import com.keburudiangkatsaber.campushub.model.teksBiayaLengkap
 import com.keburudiangkatsaber.campushub.network.ApiConfig
 import com.keburudiangkatsaber.campushub.network.VolleySingleton
-import com.keburudiangkatsaber.campushub.util.parcelableExtraCompat
+import com.squareup.picasso.Picasso
 import org.json.JSONException
 import org.json.JSONObject
 
-class
-
-DetailEventActivity : AppCompatActivity() {
+class DetailEventActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityDetailEventBinding
     private lateinit var event: Event
@@ -46,7 +44,7 @@ DetailEventActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
-        val data = intent.parcelableExtraCompat<Event>(EXTRA_EVENT)
+        val data = intent.extras?.let { BundleCompat.getParcelable(it, EXTRA_EVENT, Event::class.java) }
         if (data == null) { finish(); return }
         event = data
 
@@ -91,8 +89,11 @@ DetailEventActivity : AppCompatActivity() {
         binding.tvPembicara.text = getString(R.string.fmt_pembicara, event.pembicara ?: "-")
         binding.tvDeskripsi.text = event.deskripsi ?: ""
 
-        VolleySingleton.getInstance(this)
-            .loadImage(binding.imgFlyer, event.flyerUrl, TAG_IMAGE, 1080, 720)
+        if (event.flyerUrl.isNullOrEmpty()) {
+            binding.imgFlyer.setImageDrawable(null)
+        } else {
+            Picasso.get().load(event.flyerUrl).into(binding.imgFlyer)
+        }
     }
 
     private fun bukaLokasi() {
@@ -146,11 +147,7 @@ DetailEventActivity : AppCompatActivity() {
             Response.Listener { response ->
                 try {
                     val json = JSONObject(response)
-                    val sukses = json.optBoolean("sukses", false)
-                    val pesan = json.optString(
-                        "pesan",
-                        getString(if (sukses) R.string.msg_bookmark_sukses else R.string.msg_bookmark_gagal)
-                    )
+                    val pesan = json.getString("pesan")
                     Snackbar.make(binding.root, pesan, Snackbar.LENGTH_SHORT).show()
                 } catch (e: JSONException) {
                     Snackbar.make(binding.root, getString(R.string.error_parse), Snackbar.LENGTH_SHORT).show()
@@ -172,14 +169,8 @@ DetailEventActivity : AppCompatActivity() {
         VolleySingleton.getInstance(this).requestQueue.cancelAll(TAG_BOOKMARK)
     }
 
-    override fun onDestroy() {
-        VolleySingleton.getInstance(this).requestQueue.cancelAll(TAG_IMAGE)
-        super.onDestroy()
-    }
-
     companion object {
         const val EXTRA_EVENT = "event"
         private const val TAG_BOOKMARK = "bookmark"
-        private const val TAG_IMAGE = "detail_image"
     }
 }

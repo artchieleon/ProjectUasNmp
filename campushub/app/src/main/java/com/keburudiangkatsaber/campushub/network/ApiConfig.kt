@@ -6,9 +6,11 @@ import com.keburudiangkatsaber.campushub.model.Event
 import java.lang.reflect.Type
 
 object ApiConfig {
+    // Emulator Android: 10.0.2.2 = localhost komputer.
+    // HP asli: ganti dengan IP laptop di WiFi yang sama, contoh "http://192.168.1.10/campushub/"
     const val BASE_URL = "http://10.0.2.2/campushub/"
 
-    val gson: Gson by lazy { Gson() }
+    val gson = Gson()
 
     val eventListType: Type = object : TypeToken<List<Event>>() {}.type
 }

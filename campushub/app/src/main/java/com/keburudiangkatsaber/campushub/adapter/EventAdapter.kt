@@ -6,11 +6,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.keburudiangkatsaber.campushub.R
 import com.keburudiangkatsaber.campushub.databinding.ItemEventBinding
 import com.keburudiangkatsaber.campushub.model.Event
-import com.keburudiangkatsaber.campushub.model.teksBiayaLengkap
-import com.keburudiangkatsaber.campushub.network.VolleySingleton
+import com.squareup.picasso.Picasso
 
 class EventAdapter(
-    private val imageTag: String,
     private val list: MutableList<Event> = mutableListOf(),
     private val onClick: (Event) -> Unit
 ) : RecyclerView.Adapter<EventAdapter.ViewHolder>() {
@@ -29,7 +27,11 @@ class EventAdapter(
             binding.tvBiaya.text =
                 context.getString(R.string.fmt_biaya, event.teksBiayaLengkap(context))
 
-            VolleySingleton.getInstance(context).loadImage(binding.imgFlyer, event.flyerUrl, imageTag)
+            if (event.flyerUrl.isNullOrEmpty()) {
+                binding.imgFlyer.setImageDrawable(null)
+            } else {
+                Picasso.get().load(event.flyerUrl).into(binding.imgFlyer)
+            }
 
             binding.root.setOnClickListener { onClick(event) }
         }

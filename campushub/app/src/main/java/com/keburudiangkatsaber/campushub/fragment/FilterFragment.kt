@@ -5,12 +5,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import androidx.core.os.BundleCompat
 import androidx.fragment.app.Fragment
 import com.keburudiangkatsaber.campushub.MainActivity
 import com.keburudiangkatsaber.campushub.R
 import com.keburudiangkatsaber.campushub.databinding.FragmentFilterBinding
 import com.keburudiangkatsaber.campushub.model.EventFilter
-import com.keburudiangkatsaber.campushub.util.parcelableCompat
 
 class FilterFragment : Fragment() {
 
@@ -20,7 +20,9 @@ class FilterFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        filter = arguments?.parcelableCompat<EventFilter>(ARG_FILTER) ?: EventFilter()
+        arguments?.let {
+            filter = BundleCompat.getParcelable(it, ARG_FILTER, EventFilter::class.java) ?: EventFilter()
+        }
     }
 
     override fun onCreateView(
@@ -34,11 +36,13 @@ class FilterFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val spinnerAdapter = ArrayAdapter.createFromResource(
+        val daftarKategori = resources.getStringArray(R.array.kategori_array)
+        val spinnerAdapter = ArrayAdapter(
             requireContext(),
-            R.array.kategori_array,
-            android.R.layout.simple_spinner_item
-        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+            android.R.layout.simple_spinner_item,
+            daftarKategori
+        )
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.spinnerKategori.adapter = spinnerAdapter
 
         binding.etKataKunci.setText(filter.kataKunci)

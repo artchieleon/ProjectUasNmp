@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.os.BundleCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.android.volley.Request
@@ -19,7 +20,6 @@ import com.keburudiangkatsaber.campushub.model.Event
 import com.keburudiangkatsaber.campushub.model.EventFilter
 import com.keburudiangkatsaber.campushub.network.ApiConfig
 import com.keburudiangkatsaber.campushub.network.VolleySingleton
-import com.keburudiangkatsaber.campushub.util.parcelableCompat
 
 class EventFragment : Fragment() {
 
@@ -30,7 +30,9 @@ class EventFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        filter = arguments?.parcelableCompat<EventFilter>(ARG_FILTER) ?: EventFilter()
+        arguments?.let {
+            filter = BundleCompat.getParcelable(it, ARG_FILTER, EventFilter::class.java) ?: EventFilter()
+        }
     }
 
     override fun onCreateView(
@@ -44,7 +46,7 @@ class EventFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        adapter = EventAdapter(IMAGE_TAG) { event ->
+        adapter = EventAdapter { event ->
             val intent = Intent(requireContext(), DetailEventActivity::class.java)
             intent.putExtra(DetailEventActivity.EXTRA_EVENT, event)
             startActivity(intent)
@@ -56,7 +58,7 @@ class EventFragment : Fragment() {
     }
 
     private fun ambilDataEvent() {
-        binding.progressBar.visibility = View.VISIBLE
+        binding.tvLoading.visibility = View.VISIBLE
         binding.tvEmpty.visibility = View.GONE
 
         val url = ApiConfig.BASE_URL + "events.php"
@@ -64,7 +66,7 @@ class EventFragment : Fragment() {
             Request.Method.GET, url,
             { response ->
                 val b = _binding ?: return@StringRequest
-                b.progressBar.visibility = View.GONE
+                b.tvLoading.visibility = View.GONE
                 try {
                     val semuaEvent: List<Event> =
                         ApiConfig.gson.fromJson(response, ApiConfig.eventListType) ?: emptyList()
@@ -77,7 +79,7 @@ class EventFragment : Fragment() {
             },
             {
                 val b = _binding ?: return@StringRequest
-                b.progressBar.visibility = View.GONE
+                b.tvLoading.visibility = View.GONE
                 tampilkanError(getString(R.string.error_load))
             }
         )
@@ -112,13 +114,11 @@ class EventFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        VolleySingleton.getInstance(requireContext()).requestQueue.cancelAll(IMAGE_TAG)
         _binding = null
     }
 
     companion object {
         private const val TAG = "event_list"
-        private const val IMAGE_TAG = "event_list_image"
         private const val ARG_FILTER = "arg_filter"
 
         fun newInstance(filter: EventFilter): EventFragment {

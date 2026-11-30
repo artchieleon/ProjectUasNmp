@@ -5,25 +5,21 @@ import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.keburudiangkatsaber.campushub.databinding.ActivityMainBinding
 import com.keburudiangkatsaber.campushub.fragment.BookmarkFragment
 import com.keburudiangkatsaber.campushub.fragment.EventFragment
 import com.keburudiangkatsaber.campushub.fragment.FilterFragment
 import com.keburudiangkatsaber.campushub.model.EventFilter
-import com.keburudiangkatsaber.campushub.util.parcelableCompat
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
 
     private var filter = EventFilter()
-
-    private val izinJaringanLokal = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { tampilkanTab(R.id.menu_event) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,25 +28,27 @@ class MainActivity : AppCompatActivity() {
 
         setSupportActionBar(binding.toolbar)
 
-        savedInstanceState?.parcelableCompat<EventFilter>(STATE_FILTER)?.let { filter = it }
-
         binding.bottomNav.setOnItemSelectedListener { item -> tampilkanTab(item.itemId) }
 
-        if (savedInstanceState == null) {
-            val izin = "android.permission.ACCESS_LOCAL_NETWORK"
-            if (Build.VERSION.SDK_INT >= 37 && checkSelfPermission(izin) != PackageManager.PERMISSION_GRANTED) {
-                izinJaringanLokal.launch(izin)
-            } else {
-                tampilkanTab(R.id.menu_event)
-            }
+
+        if (Build.VERSION.SDK_INT >= 37 &&
+            ContextCompat.checkSelfPermission(this, IZIN_JARINGAN_LOKAL) != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(this, arrayOf(IZIN_JARINGAN_LOKAL), REQUEST_JARINGAN_LOKAL)
         } else {
-            supportActionBar?.setTitle(judulTab(binding.bottomNav.selectedItemId))
+            tampilkanTab(R.id.menu_event)
         }
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putParcelable(STATE_FILTER, filter)
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_JARINGAN_LOKAL) {
+            tampilkanTab(R.id.menu_event)
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -94,6 +92,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val STATE_FILTER = "state_filter"
+        private const val IZIN_JARINGAN_LOKAL = "android.permission.ACCESS_LOCAL_NETWORK"
+        private const val REQUEST_JARINGAN_LOKAL = 101
     }
 }

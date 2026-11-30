@@ -63,12 +63,13 @@
                     android:inputType="number" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.progressindicator.LinearProgressIndicator
-                android:id="@+id/progressBar"
+            <TextView
+                android:id="@+id/tvLoading"
+                style="@style/TextAppearance.Material3.BodyMedium"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:indeterminate="true"
+                android:text="@string/loading_kirim"
                 android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton

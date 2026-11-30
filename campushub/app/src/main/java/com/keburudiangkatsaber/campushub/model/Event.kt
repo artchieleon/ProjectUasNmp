@@ -1,7 +1,9 @@
 package com.keburudiangkatsaber.campushub.model
 
+import android.content.Context
 import android.os.Parcelable
 import com.google.gson.annotations.SerializedName
+import com.keburudiangkatsaber.campushub.R
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
@@ -20,4 +22,22 @@ data class Event(
     @SerializedName("deskripsi") val deskripsi: String?,
     @SerializedName("kontak_panitia") val kontakPanitia: String?,
     @SerializedName("flyer_url") val flyerUrl: String?
-) : Parcelable
+) : Parcelable {
+
+    fun teksBiaya(context: Context): String {
+        return if ((biaya ?: 0) == 0) {
+            context.getString(R.string.label_gratis_text)
+        } else {
+            context.getString(R.string.fmt_rupiah, biaya)
+        }
+    }
+
+    fun teksBiayaLengkap(context: Context): String {
+        val biayaText = teksBiaya(context)
+        return if ((sertifikat ?: 0) == 1) {
+            context.getString(R.string.fmt_biaya_sertifikat, biayaText, context.getString(R.string.label_info_sertifikat))
+        } else {
+            biayaText
+        }
+    }
+}

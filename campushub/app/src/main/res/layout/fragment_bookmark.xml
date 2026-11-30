@@ -11,13 +11,14 @@
         android:paddingBottom="8dp"
         android:clipToPadding="false" />
 
-    <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:id="@+id/progressBar"
+    <TextView
+        android:id="@+id/tvLoading"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:indeterminate="true"
-        android:visibility="gone" />
+        android:text="@string/loading"
+        android:visibility="gone"
+        style="@style/TextAppearance.Material3.BodyLarge" />
 
     <TextView
         android:id="@+id/tvEmpty"
