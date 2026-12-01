@@ -1,16 +1,31 @@
 <?php
+require_once "koneksi.php";
 
-try {
-    require "koneksi.php";
-    $sql = "SELECT e.* FROM events e
-            JOIN bookmark b ON e.id = b.event_id
-            ORDER BY b.id DESC";
-    $result = $conn->query($sql);
-    echo json_encode(siapkanEvent($result->fetch_all(MYSQLI_ASSOC)));
-    $result->free();
-    $conn->close();
-} catch (mysqli_sql_exception $e) {
-    error_log($e->getMessage());
-    http_response_code(500);
-    echo json_encode(["pesan" => "Terjadi kesalahan pada server"]);
+$bulan = [
+  1 => "Januari",
+  2 => "Februari",
+  3 => "Maret",
+  4 => "April",
+  5 => "Mei",
+  6 => "Juni",
+  7 => "Juli",
+  8 => "Agustus",
+  9 => "September",
+  10 => "Oktober",
+  11 => "November",
+  12 => "Desember"
+];
+
+$sql = "SELECT e.* FROM events e JOIN bookmark b ON e.id = b.event_id ORDER BY b.id DESC";
+$result = $conn->query($sql);
+$data = array();
+if ($result->num_rows > 0) {
+    while ($row = $result->fetch_assoc()) {
+        $t = strtotime($row["tanggal"]);
+        $row["tanggal"] = date("d", $t) . " " . $bulan[date("n", $t)] . " " . date("Y", $t);
+        $data[] = $row;
+    }
 }
+echo json_encode($data);
+$conn->close();
+?>
