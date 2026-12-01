@@ -1,6 +1,7 @@
 package com.keburudiangkatsaber.campushub.adapter
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.keburudiangkatsaber.campushub.R
@@ -10,6 +11,7 @@ import com.squareup.picasso.Picasso
 
 class EventAdapter(
     private val list: MutableList<Event> = mutableListOf(),
+    private val onHapus: ((Event) -> Unit)? = null,
     private val onClick: (Event) -> Unit
 ) : RecyclerView.Adapter<EventAdapter.ViewHolder>() {
 
@@ -31,6 +33,13 @@ class EventAdapter(
                 binding.imgFlyer.setImageDrawable(null)
             } else {
                 Picasso.get().load(event.flyerUrl).into(binding.imgFlyer)
+            }
+
+            if (onHapus == null) {
+                binding.btnHapus.visibility = View.GONE
+            } else {
+                binding.btnHapus.visibility = View.VISIBLE
+                binding.btnHapus.setOnClickListener { onHapus.invoke(event) }
             }
 
             binding.root.setOnClickListener { onClick(event) }

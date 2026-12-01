@@ -38,6 +38,7 @@ class DaftarEventActivity : AppCompatActivity() {
             when {
                 nama.isEmpty() -> tampilkanPesan(getString(R.string.msg_nama_wajib))
                 nrp.isEmpty()  -> tampilkanPesan(getString(R.string.msg_nrp_wajib))
+                !nrp.all { it.isDigit() } -> tampilkanPesan(getString(R.string.msg_nrp_harus_angka))
                 nrp.length < 9 -> tampilkanPesan(getString(R.string.msg_nrp_tidak_valid))
                 else           -> kirimPendaftaran(nama, nrp)
             }
