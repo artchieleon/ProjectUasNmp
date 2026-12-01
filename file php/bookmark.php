@@ -1,5 +1,4 @@
 <?php
-header("Content-Type: application/json; charset=utf-8");
 
 try {
     require "koneksi.php";
@@ -7,7 +6,7 @@ try {
             JOIN bookmark b ON e.id = b.event_id
             ORDER BY b.id DESC";
     $result = $conn->query($sql);
-    echo json_encode($result->fetch_all(MYSQLI_ASSOC));
+    echo json_encode(siapkanEvent($result->fetch_all(MYSQLI_ASSOC)));
     $result->free();
     $conn->close();
 } catch (mysqli_sql_exception $e) {
