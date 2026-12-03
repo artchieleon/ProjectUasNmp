@@ -97,4 +97,4 @@ DetailEventActivity
 DaftarEventActivity
 
 ## Deklarasi Penggunaan AI
-> [Isi sesuai ketentuan dosen — misal: "Sebagian kode dibantu oleh AI (GitHub Copilot / ChatGPT) untuk mempercepat boilerplate. Semua logika bisnis, arsitektur, dan integrasi API dikembangkan secara mandiri."]
+
