@@ -84,4 +84,4 @@ DetailEventActivity
 DaftarEventActivity
 
 ## Deklarasi Penggunaan AI
-
+Pembuatan README dan beberapa point-point isinya contohnya judul.
